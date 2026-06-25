@@ -1,0 +1,99 @@
+<Page x:Class="TokenMonitor.Views.SettingsPanel"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="Transparent">
+    
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
+        <StackPanel>
+            
+            <!-- Header with Back Button -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                <Button Content="← 返回" Click="Back_Click" 
+                        Background="Transparent" Foreground="#89B4FA" 
+                        BorderThickness="0" Cursor="Hand" FontSize="13"/>
+                <TextBlock Text="设置" Foreground="#CDD6F4" 
+                           FontSize="16" FontWeight="SemiBold" Margin="12,0,0,0"
+                           VerticalAlignment="Center"/>
+            </StackPanel>
+            
+            <!-- Scraper Settings -->
+            <Border Background="#1E1E2E" CornerRadius="8" Padding="12" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="网页抓取配置" Foreground="#CDD6F4" 
+                               FontSize="14" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                    
+                    <StackPanel Margin="0,0,0,4">
+                        <TextBlock Text="用量页面 URL" Foreground="#A6ADC8" FontSize="12"/>
+                        <TextBox Text="{Binding Scraper.UsageUrl}" 
+                                 Background="#313244" Foreground="#CDD6F4" 
+                                 BorderBrush="#45475A" Padding="8,6" FontSize="13"/>
+                    </StackPanel>
+                    
+                    <StackPanel Margin="0,0,0,4">
+                        <TextBlock Text="Cookie" Foreground="#A6ADC8" FontSize="12"/>
+                        <PasswordBox x:Name="CookiePasswordBox"
+                                     Background="#313244" Foreground="#CDD6F4"
+                                     BorderBrush="#45475A" Padding="8,6" FontSize="13"/>
+                    </StackPanel>
+                    
+                    <StackPanel Margin="0,0,0,4">
+                        <TextBlock Text="用量显示选择器 (格式: 已用 / 总量)" Foreground="#A6ADC8" FontSize="12"/>
+                        <TextBox Text="{Binding Scraper.Selectors.UsageFigure}" 
+                                 Background="#313244" Foreground="#CDD6F4" 
+                                 BorderBrush="#45475A" Padding="8,6" FontSize="13"/>
+                    </StackPanel>
+                    
+                    <StackPanel Margin="0,0,0,4">
+                        <TextBlock Text="总配额选择器 (备用)" Foreground="#A6ADC8" FontSize="12"/>
+                        <TextBox Text="{Binding Scraper.Selectors.TotalLimit}" 
+                                 Background="#313244" Foreground="#CDD6F4" 
+                                 BorderBrush="#45475A" Padding="8,6" FontSize="13"/>
+                    </StackPanel>
+                    
+                    <StackPanel Margin="0,0,0,4">
+                        <TextBlock Text="已使用量选择器 (备用)" Foreground="#A6ADC8" FontSize="12"/>
+                        <TextBox Text="{Binding Scraper.Selectors.Used}" 
+                                 Background="#313244" Foreground="#CDD6F4" 
+                                 BorderBrush="#45475A" Padding="8,6" FontSize="13"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- General Settings -->
+            <Border Background="#1E1E2E" CornerRadius="8" Padding="12" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="通用配置" Foreground="#CDD6F4" 
+                               FontSize="14" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                    
+                    <StackPanel Margin="0,0,0,4">
+                        <TextBlock Text="刷新间隔 (秒)" Foreground="#A6ADC8" FontSize="12"/>
+                        <TextBox Text="{Binding General.RefreshIntervalSeconds}" 
+                                 Background="#313244" Foreground="#CDD6F4" 
+                                 BorderBrush="#45475A" Padding="8,6" FontSize="13" Width="80"/>
+                    </StackPanel>
+                    
+                    <StackPanel Margin="0,0,0,4">
+                        <TextBlock Text="Token Plan 总价格" Foreground="#A6ADC8" FontSize="12"/>
+                        <TextBox Text="{Binding General.TotalPrice}" 
+                                 Background="#313244" Foreground="#CDD6F4" 
+                                 BorderBrush="#45475A" Padding="8,6" FontSize="13" Width="120"/>
+                    </StackPanel>
+                    
+                    <StackPanel Margin="0,0,0,4">
+                        <TextBlock Text="货币符号" Foreground="#A6ADC8" FontSize="12"/>
+                        <TextBox Text="{Binding General.CurrencySymbol}" 
+                                 Background="#313244" Foreground="#CDD6F4" 
+                                 BorderBrush="#45475A" Padding="8,6" FontSize="13" Width="80"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            
+            <!-- Save Button -->
+            <Button Content="保存设置" Click="Save_Click" 
+                    Background="#89B4FA" Foreground="#1E1E2E" 
+                    BorderThickness="0" Padding="16,10" FontSize="14" FontWeight="SemiBold"
+                    Cursor="Hand" HorizontalAlignment="Stretch"/>
+            
+        </StackPanel>
+    </ScrollViewer>
+</Page>

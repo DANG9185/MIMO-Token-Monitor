@@ -1,0 +1,152 @@
+<Page x:Class="TokenMonitor.Views.MonitorPanel"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="Transparent"
+      x:Name="RootPage">
+
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+    </Page.Resources>
+
+    <Grid Margin="12,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="8"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Cookie 警告 -->
+        <Border Grid.Row="0" Background="#45273A" CornerRadius="4" Padding="8,6"
+                Visibility="{Binding IsCookieWarningVisible, Converter={StaticResource BoolToVisibilityConverter}}"
+                Margin="0,0,0,4">
+            <TextBlock Text="{Binding CookieWarningMessage}"
+                       Foreground="#F38BA8" FontSize="11"
+                       TextWrapping="Wrap"
+                       HorizontalAlignment="Center"/>
+        </Border>
+
+        <!-- Progress Bar -->
+        <Grid Grid.Row="1" Height="16" x:Name="ProgressGrid" SizeChanged="ProgressGrid_SizeChanged">
+            <Border Background="#313244" CornerRadius="4"/>
+            <Border x:Name="ProgressFill" CornerRadius="4" HorizontalAlignment="Left"
+                    Width="0" ClipToBounds="True">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#89B4FA" Offset="0"/>
+                        <GradientStop Color="#74C7EC" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <TextBlock Text="{Binding FormattedUsagePercent}"
+                       Foreground="White" FontSize="10"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+
+        <!-- 分隔 -->
+        <Border Grid.Row="2" Background="#45475A" Height="1" Margin="0,2,0,6"/>
+
+        <!-- 已使用 -->
+        <Grid Grid.Row="3" Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="80"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="已使用" Foreground="#A6ADC8" FontSize="12" HorizontalAlignment="Left"/>
+            <TextBlock Grid.Column="1" Text="{Binding FormattedUsed}" Foreground="#FAB387" FontSize="12" HorizontalAlignment="Right"/>
+        </Grid>
+
+        <!-- 剩余额 -->
+        <Grid Grid.Row="4" Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="80"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="剩余额" Foreground="#A6ADC8" FontSize="12" HorizontalAlignment="Left"/>
+            <TextBlock Grid.Column="1" Text="{Binding FormattedRemaining}" Foreground="#A6E3A1" FontSize="12" HorizontalAlignment="Right"/>
+        </Grid>
+
+        <!-- 使用率 -->
+        <Grid Grid.Row="5" Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="80"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="使用率" Foreground="#A6ADC8" FontSize="12" HorizontalAlignment="Left"/>
+            <TextBlock Grid.Column="1" Text="{Binding FormattedUsagePercent}" Foreground="#F38BA8" FontSize="12" HorizontalAlignment="Right"/>
+        </Grid>
+
+        <!-- 已用价格 -->
+        <Grid Grid.Row="6" Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="80"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="已用价格" Foreground="#A6ADC8" FontSize="12" HorizontalAlignment="Left"/>
+            <TextBlock Grid.Column="1" Text="{Binding FormattedUsedPrice}" Foreground="#89B4FA" FontSize="12" HorizontalAlignment="Right"/>
+        </Grid>
+
+        <!-- 分隔 -->
+        <Border Grid.Row="7" Background="#313244" Height="1" Margin="0,0,0,4"/>
+
+        <!-- 今日已用 -->
+        <Grid Grid.Row="8" Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="80"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="今日已用" Foreground="#585B70" FontSize="11" HorizontalAlignment="Left"/>
+            <TextBlock Grid.Column="1" Text="{Binding FormattedDailyUsed}" Foreground="#A6ADC8" FontSize="11" HorizontalAlignment="Right"/>
+        </Grid>
+
+        <!-- 今日请求 -->
+        <Grid Grid.Row="9" Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="80"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="今日请求" Foreground="#585B70" FontSize="11" HorizontalAlignment="Left"/>
+            <TextBlock Grid.Column="1" Text="{Binding DailyRequestCount}" Foreground="#A6ADC8" FontSize="11" HorizontalAlignment="Right"/>
+        </Grid>
+
+        <!-- 会话已用 -->
+        <Grid Grid.Row="10" Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="80"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="会话已用" Foreground="#585B70" FontSize="11" HorizontalAlignment="Left"/>
+            <TextBlock Grid.Column="1" Text="{Binding FormattedSessionUsed}" Foreground="#A6ADC8" FontSize="11" HorizontalAlignment="Right"/>
+        </Grid>
+
+        <!-- 会话请求数 -->
+        <Grid Grid.Row="11" Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="80"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="会话请求" Foreground="#585B70" FontSize="11" HorizontalAlignment="Left"/>
+            <TextBlock Grid.Column="1" Text="{Binding SessionRequestCount}" Foreground="#A6ADC8" FontSize="11" HorizontalAlignment="Right"/>
+        </Grid>
+
+        <!-- 会话时长 -->
+        <Grid Grid.Row="12" Margin="0,0,0,2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="80"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="会话时长" Foreground="#585B70" FontSize="11" HorizontalAlignment="Left"/>
+            <TextBlock Grid.Column="1" Text="{Binding FormattedSessionDuration}" Foreground="#A6ADC8" FontSize="11" HorizontalAlignment="Right"/>
+        </Grid>
+    </Grid>
+</Page>
