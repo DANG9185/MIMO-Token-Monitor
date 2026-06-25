@@ -38,3 +38,11 @@ Desktop.ini
 .idea/
 *.swp
 *~
+
+## Claude Code
+.claude/
+
+## AI Agent Documentation
+AGENTS.md
+CLAUDE.md
+docs/superpowers/
