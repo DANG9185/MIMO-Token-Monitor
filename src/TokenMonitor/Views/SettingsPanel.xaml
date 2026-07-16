@@ -16,45 +16,24 @@
                            VerticalAlignment="Center"/>
             </StackPanel>
             
-            <!-- Scraper Settings -->
+            <!-- Authentication Settings -->
             <Border Background="#1E1E2E" CornerRadius="8" Padding="12" Margin="0,0,0,16">
                 <StackPanel>
-                    <TextBlock Text="网页抓取配置" Foreground="#CDD6F4" 
+                    <TextBlock Text="账号与认证" Foreground="#CDD6F4"
                                FontSize="14" FontWeight="SemiBold" Margin="0,0,0,12"/>
-                    
+                    <TextBlock Text="默认使用 WebView2 登录状态自动获取用量。登录失效时重新登录即可。"
+                               Foreground="#A6ADC8" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                    <Button Content="登录 / 重新登录 Xiaomi MiMo" Click="Login_Click"
+                            Background="#A6E3A1" Foreground="#1E1E2E"
+                            BorderThickness="0" Padding="12,8" Margin="0,0,0,12"
+                            FontWeight="SemiBold" Cursor="Hand"/>
                     <StackPanel Margin="0,0,0,4">
-                        <TextBlock Text="用量页面 URL" Foreground="#A6ADC8" FontSize="12"/>
-                        <TextBox Text="{Binding Scraper.UsageUrl}" 
-                                 Background="#313244" Foreground="#CDD6F4" 
-                                 BorderBrush="#45475A" Padding="8,6" FontSize="13"/>
-                    </StackPanel>
-                    
-                    <StackPanel Margin="0,0,0,4">
-                        <TextBlock Text="Cookie" Foreground="#A6ADC8" FontSize="12"/>
+                        <TextBlock Text="手动 Cookie（仅作为兜底）" Foreground="#A6ADC8" FontSize="12"/>
                         <PasswordBox x:Name="CookiePasswordBox"
                                      Background="#313244" Foreground="#CDD6F4"
                                      BorderBrush="#45475A" Padding="8,6" FontSize="13"/>
-                    </StackPanel>
-                    
-                    <StackPanel Margin="0,0,0,4">
-                        <TextBlock Text="用量显示选择器 (格式: 已用 / 总量)" Foreground="#A6ADC8" FontSize="12"/>
-                        <TextBox Text="{Binding Scraper.Selectors.UsageFigure}" 
-                                 Background="#313244" Foreground="#CDD6F4" 
-                                 BorderBrush="#45475A" Padding="8,6" FontSize="13"/>
-                    </StackPanel>
-                    
-                    <StackPanel Margin="0,0,0,4">
-                        <TextBlock Text="总配额选择器 (备用)" Foreground="#A6ADC8" FontSize="12"/>
-                        <TextBox Text="{Binding Scraper.Selectors.TotalLimit}" 
-                                 Background="#313244" Foreground="#CDD6F4" 
-                                 BorderBrush="#45475A" Padding="8,6" FontSize="13"/>
-                    </StackPanel>
-                    
-                    <StackPanel Margin="0,0,0,4">
-                        <TextBlock Text="已使用量选择器 (备用)" Foreground="#A6ADC8" FontSize="12"/>
-                        <TextBox Text="{Binding Scraper.Selectors.Used}" 
-                                 Background="#313244" Foreground="#CDD6F4" 
-                                 BorderBrush="#45475A" Padding="8,6" FontSize="13"/>
+                        <TextBlock Text="WebView2 无法获取数据时才会使用此 Cookie。"
+                                   Foreground="#6C7086" FontSize="10" Margin="0,4,0,0"/>
                     </StackPanel>
                 </StackPanel>
             </Border>
@@ -93,6 +72,15 @@
                     Background="#89B4FA" Foreground="#1E1E2E" 
                     BorderThickness="0" Padding="16,10" FontSize="14" FontWeight="SemiBold"
                     Cursor="Hand" HorizontalAlignment="Stretch"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+                <Button Content="打开配置文件" Click="OpenSettingsFile_Click"
+                        Background="Transparent" Foreground="#6C7086" BorderThickness="0"
+                        Padding="8,4" Cursor="Hand"/>
+                <Button Content="打开日志" Click="OpenLogFile_Click"
+                        Background="Transparent" Foreground="#6C7086" BorderThickness="0"
+                        Padding="8,4" Cursor="Hand"/>
+            </StackPanel>
             
         </StackPanel>
     </ScrollViewer>

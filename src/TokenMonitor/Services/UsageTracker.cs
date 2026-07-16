@@ -19,9 +19,15 @@ public class UsageTracker : INotifyPropertyChanged
     private int _sessionRequestCount;
     private long _dailyStartUsed;
     private int _dailyRequestCount;
+    private DateTime _dailyDate;
+    private bool _dailyBaselineInitialized;
+    private bool _sessionBaselineInitialized;
     private DateTime _lastUpdated;
     private double _totalPrice;
     private string _currencySymbol = "¥";
+    private string _dataSourceStatus = "等待";
+    private string _dataSourceTooltip = "正在等待首次刷新";
+    private string _dataSourceColor = "#F9E2AF";
 
     // Cookie 警告状态
     private string _cookieWarningMessage = string.Empty;
@@ -59,13 +65,13 @@ public class UsageTracker : INotifyPropertyChanged
         set { _usagePercent = value; OnPropertyChanged(); }
     }
 
-    public long SessionUsed => _used - _sessionStartUsed;
+    public long SessionUsed => Math.Max(0, _used - _sessionStartUsed);
 
     public TimeSpan SessionDuration => DateTime.Now - _sessionStartTime;
 
     public int SessionRequestCount => _sessionRequestCount;
 
-    public long DailyUsed => _used - _dailyStartUsed;
+    public long DailyUsed => Math.Max(0, _used - _dailyStartUsed);
 
     public int DailyRequestCount => _dailyRequestCount;
 
@@ -81,6 +87,10 @@ public class UsageTracker : INotifyPropertyChanged
 
     public string FormattedRemaining => _remaining.ToString("N0");
 
+    public string CompactUsed => FormatCompact(_used);
+
+    public string CompactRemaining => FormatCompact(_remaining);
+
     public string FormattedUsagePercent => $"{_usagePercent:F2}%";
 
     public string FormattedSessionUsed => SessionUsed.ToString("N0");
@@ -92,6 +102,26 @@ public class UsageTracker : INotifyPropertyChanged
     public string FormattedLastUpdated => _lastUpdated.ToString("HH:mm:ss");
 
     public double ProgressWidth => Math.Min(_usagePercent, 100) * 4.6; // Fill available width
+
+    public double CompactProgressWidth => Math.Min(_usagePercent, 100) * 0.69;
+
+    public string DataSourceStatus
+    {
+        get => _dataSourceStatus;
+        private set { _dataSourceStatus = value; OnPropertyChanged(); }
+    }
+
+    public string DataSourceTooltip
+    {
+        get => _dataSourceTooltip;
+        private set { _dataSourceTooltip = value; OnPropertyChanged(); }
+    }
+
+    public string DataSourceColor
+    {
+        get => _dataSourceColor;
+        private set { _dataSourceColor = value; OnPropertyChanged(); }
+    }
 
     public double UsedPrice => _totalPrice > 0 ? _totalPrice * _usagePercent / 100 : 0;
 
@@ -134,6 +164,19 @@ public class UsageTracker : INotifyPropertyChanged
         IsCookieWarningVisible = true;
     }
 
+    public void ShowAuthenticationWarning(string message)
+    {
+        CookieWarningMessage = $"⚠ {message}";
+        IsCookieWarningVisible = true;
+    }
+
+    public void SetDataSourceStatus(string status, string tooltip, string color)
+    {
+        DataSourceStatus = status;
+        DataSourceTooltip = tooltip;
+        DataSourceColor = color;
+    }
+
     public void ClearCookieWarning()
     {
         if (IsCookieWarningVisible)
@@ -145,6 +188,15 @@ public class UsageTracker : INotifyPropertyChanged
 
     public void UpdateUsage(UsageRecord record)
     {
+        var recordDate = record.Timestamp.ToLocalTime().Date;
+        EnsureDailyPeriod(recordDate, record.Used);
+
+        if (!_sessionBaselineInitialized)
+        {
+            _sessionStartUsed = record.Used;
+            _sessionBaselineInitialized = true;
+        }
+
         TotalLimit = record.TotalLimit;
         Used = record.Used;
         Remaining = record.Remaining;
@@ -165,21 +217,57 @@ public class UsageTracker : INotifyPropertyChanged
         OnPropertyChanged(nameof(FormattedTotalLimit));
         OnPropertyChanged(nameof(FormattedUsed));
         OnPropertyChanged(nameof(FormattedRemaining));
+        OnPropertyChanged(nameof(CompactUsed));
+        OnPropertyChanged(nameof(CompactRemaining));
         OnPropertyChanged(nameof(FormattedUsagePercent));
         OnPropertyChanged(nameof(FormattedSessionUsed));
         OnPropertyChanged(nameof(FormattedDailyUsed));
         OnPropertyChanged(nameof(FormattedSessionDuration));
         OnPropertyChanged(nameof(FormattedLastUpdated));
         OnPropertyChanged(nameof(ProgressWidth));
+        OnPropertyChanged(nameof(CompactProgressWidth));
         OnPropertyChanged(nameof(UsedPrice));
         OnPropertyChanged(nameof(FormattedUsedPrice));
     }
 
     private void LoadDailyStats()
     {
+        _dailyDate = DateTime.Today;
         var stats = _persistenceService.LoadDailyStats();
         _dailyStartUsed = stats.Summary.StartUsed;
         _dailyRequestCount = stats.Summary.RequestCount;
+        _dailyBaselineInitialized = stats.Records.Count > 0;
+    }
+
+    private void EnsureDailyPeriod(DateTime recordDate, long currentUsed)
+    {
+        if (recordDate != _dailyDate)
+        {
+            _persistenceService.Flush();
+            _dailyDate = recordDate;
+            var stats = _persistenceService.LoadDailyStats(recordDate.ToString("yyyy-MM-dd"));
+            _dailyStartUsed = stats.Summary.StartUsed;
+            _dailyRequestCount = stats.Summary.RequestCount;
+            _dailyBaselineInitialized = stats.Records.Count > 0;
+        }
+
+        if (!_dailyBaselineInitialized)
+        {
+            _dailyStartUsed = currentUsed;
+            _dailyBaselineInitialized = true;
+        }
+    }
+
+    private static string FormatCompact(long value)
+    {
+        var absolute = Math.Abs((double)value);
+        return absolute switch
+        {
+            >= 1_000_000_000 => $"{value / 1_000_000_000d:0.##}B",
+            >= 1_000_000 => $"{value / 1_000_000d:0.##}M",
+            >= 1_000 => $"{value / 1_000d:0.##}K",
+            _ => value.ToString("N0")
+        };
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

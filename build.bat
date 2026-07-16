@@ -9,8 +9,8 @@ where dotnet >nul 2>nul
 if %ERRORLEVEL% NEQ 0 (
     echo ERROR: .NET SDK not found!
     echo.
-    echo Please install .NET 8 SDK from:
-    echo https://dotnet.microsoft.com/download/dotnet/8.0
+    echo Please install .NET 10 SDK from:
+    echo https://dotnet.microsoft.com/download/dotnet/10.0
     echo.
     pause
     exit /b 1
@@ -36,6 +36,6 @@ if %ERRORLEVEL% NEQ 0 (
 echo.
 echo [3/3] Build complete!
 echo.
-echo Output: src\TokenMonitor\bin\Release\net8.0-windows\win-x64\publish\TokenMonitor.exe
+echo Output: src\TokenMonitor\bin\Release\net10.0-windows\win-x64\publish\TokenMonitor.exe
 echo.
 pause

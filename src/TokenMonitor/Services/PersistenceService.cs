@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -168,22 +169,25 @@ public class PersistenceService
         _pendingRecords.Clear();
         _lastFlushTime = DateTime.UtcNow;
 
-        var date = recordsToFlush[0].Timestamp.ToString("yyyy-MM-dd");
-        var stats = LoadDailyStats(date);
-
-        foreach (var record in recordsToFlush)
+        foreach (var dateGroup in recordsToFlush.GroupBy(record => record.Timestamp.ToLocalTime().ToString("yyyy-MM-dd")))
         {
-            stats.Records.Add(record);
-            stats.Summary.RequestCount++;
-            stats.Summary.EndUsed = record.Used;
+            var stats = LoadDailyStats(dateGroup.Key);
 
-            if (stats.Summary.StartUsed == 0)
+            foreach (var record in dateGroup)
             {
-                stats.Summary.StartUsed = record.Used;
-            }
-        }
+                var isFirstRecord = stats.Records.Count == 0;
+                stats.Records.Add(record);
+                stats.Summary.RequestCount++;
+                stats.Summary.EndUsed = record.Used;
 
-        stats.Summary.DailyUsage = stats.Summary.EndUsed - stats.Summary.StartUsed;
-        SaveDailyStats(stats);
+                if (isFirstRecord)
+                {
+                    stats.Summary.StartUsed = record.Used;
+                }
+            }
+
+            stats.Summary.DailyUsage = Math.Max(0, stats.Summary.EndUsed - stats.Summary.StartUsed);
+            SaveDailyStats(stats);
+        }
     }
 }

@@ -115,7 +115,7 @@
                 <ColumnDefinition Width="80"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="今日请求" Foreground="#585B70" FontSize="11" HorizontalAlignment="Left"/>
+            <TextBlock Grid.Column="0" Text="今日采样" Foreground="#585B70" FontSize="11" HorizontalAlignment="Left"/>
             <TextBlock Grid.Column="1" Text="{Binding DailyRequestCount}" Foreground="#A6ADC8" FontSize="11" HorizontalAlignment="Right"/>
         </Grid>
 
@@ -135,7 +135,7 @@
                 <ColumnDefinition Width="80"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="会话请求" Foreground="#585B70" FontSize="11" HorizontalAlignment="Left"/>
+            <TextBlock Grid.Column="0" Text="会话采样" Foreground="#585B70" FontSize="11" HorizontalAlignment="Left"/>
             <TextBlock Grid.Column="1" Text="{Binding SessionRequestCount}" Foreground="#A6ADC8" FontSize="11" HorizontalAlignment="Right"/>
         </Grid>
 

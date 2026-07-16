@@ -8,8 +8,8 @@ $dotnetPath = Get-Command dotnet -ErrorAction SilentlyContinue
 if (-not $dotnetPath) {
     Write-Host "ERROR: .NET SDK not found!" -ForegroundColor Red
     Write-Host ""
-    Write-Host "Please install .NET 8 SDK from:"
-    Write-Host "https://dotnet.microsoft.com/download/dotnet/8.0" -ForegroundColor Yellow
+Write-Host "Please install .NET 10 SDK from:"
+Write-Host "https://dotnet.microsoft.com/download/dotnet/10.0" -ForegroundColor Yellow
     Write-Host ""
     Read-Host "Press Enter to exit"
     exit 1
@@ -35,6 +35,6 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host ""
 Write-Host "[3/3] Build complete!" -ForegroundColor Green
 Write-Host ""
-Write-Host "Output: src\TokenMonitor\bin\Release\net8.0-windows\win-x64\publish\TokenMonitor.exe" -ForegroundColor Cyan
+Write-Host "Output: src\TokenMonitor\bin\Release\net10.0-windows\win-x64\publish\TokenMonitor.exe" -ForegroundColor Cyan
 Write-Host ""
 Read-Host "Press Enter to exit"

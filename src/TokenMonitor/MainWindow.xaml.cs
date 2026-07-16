@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using System.Threading;
 using Microsoft.Extensions.Logging;
 using TokenMonitor.Logging;
 using TokenMonitor.Models;
@@ -20,12 +21,13 @@ public partial class MainWindow : Window
     private readonly UsageTracker _usageTracker;
     private readonly PersistenceService _persistenceService;
     private readonly WebScraperProvider _scraperProvider;
+    private readonly WebViewUsageProvider _webViewProvider;
     private readonly AppSettings _settings;
     private readonly DispatcherTimer _timer;
     private readonly ILoggerFactory _loggerFactory;
     private readonly ILogger<WebScraperProvider> _logger;
-    private MonitorPanel? _monitorPanel;
     private bool _isUpdating;
+    private readonly CancellationTokenSource _shutdownTokenSource = new();
 
     public MainWindow()
     {
@@ -46,6 +48,9 @@ public partial class MainWindow : Window
         _settings = _persistenceService.LoadSettings();
         _usageTracker = new UsageTracker(_persistenceService);
         _scraperProvider = new WebScraperProvider(_settings, _logger);
+        _webViewProvider = new WebViewUsageProvider(
+            _loggerFactory.CreateLogger<WebViewUsageProvider>());
+        DataContext = _usageTracker;
         
         // Load price settings
         if (_settings.General.TotalPrice > 0)
@@ -64,30 +69,52 @@ public partial class MainWindow : Window
         };
         _timer.Tick += Timer_Tick;
         
-        // Navigate to monitor panel
-        _monitorPanel = new MonitorPanel(_usageTracker);
-        ContentFrame.Navigate(_monitorPanel);
-        
         _logger.LogInformation("Application started");
     }
 
     private async void Timer_Tick(object? sender, EventArgs e)
     {
+        await PollUsageAsync();
+    }
+
+    private async Task PollUsageAsync()
+    {
         if (_isUpdating) return;
 
         _isUpdating = true;
+        _usageTracker.SetDataSourceStatus("刷新中", "正在获取最新用量", "#F9E2AF");
         try
         {
             _logger.LogInformation("Polling started...");
-            var record = await _scraperProvider.GetUsageAsync();
+            var record = await _webViewProvider.GetUsageAsync(_shutdownTokenSource.Token);
+            var usedCookieFallback = false;
+            if (record == null && !string.IsNullOrWhiteSpace(_settings.Scraper.Cookie))
+            {
+                usedCookieFallback = true;
+                _logger.LogInformation("Using manual Cookie fallback");
+                record = await _scraperProvider.GetUsageAsync(_shutdownTokenSource.Token);
+            }
+
             if (record != null)
             {
                 _logger.LogInformation("Got data: {Used}/{Total}", record.Used, record.TotalLimit);
                 _usageTracker.UpdateUsage(record);
                 _usageTracker.ClearCookieWarning();
+                if (usedCookieFallback)
+                {
+                    _usageTracker.SetDataSourceStatus(
+                        "Cookie", $"Cookie 兜底 · {_usageTracker.FormattedLastUpdated} 更新", "#FAB387");
+                    _logger.LogInformation("Usage updated through manual Cookie fallback");
+                }
+                else
+                {
+                    _usageTracker.SetDataSourceStatus(
+                        "WebView2", $"WebView2 · {_usageTracker.FormattedLastUpdated} 更新", "#A6E3A1");
+                }
             }
             else
             {
+                _usageTracker.SetDataSourceStatus("需登录", "无法获取用量，请登录或检查 Cookie", "#F38BA8");
                 _logger.LogWarning("No data returned from scraper");
 
                 // Cookie 连续失败 2 次时提醒用户
@@ -97,7 +124,16 @@ public partial class MainWindow : Window
                     _logger.LogWarning("Cookie may have expired, consecutive failures: {Count}",
                         _scraperProvider.ConsecutiveCookieFailures);
                 }
+                else if (_webViewProvider.IsAuthenticationRequired &&
+                         string.IsNullOrWhiteSpace(_settings.Scraper.Cookie))
+                {
+                    _usageTracker.ShowAuthenticationWarning("WebView2 未登录，请在设置中登录 MiMo");
+                }
             }
+        }
+        catch (OperationCanceledException) when (_shutdownTokenSource.IsCancellationRequested)
+        {
+            // Normal application shutdown.
         }
         catch (Exception ex)
         {
@@ -116,16 +152,59 @@ public partial class MainWindow : Window
 
     private void Settings_Click(object sender, RoutedEventArgs e)
     {
-        _timer.Stop();
-        var settingsPanel = new SettingsPanel(_settings, _persistenceService, OnSettingsSaved);
-        ContentFrame.Navigate(settingsPanel);
+        var settingsPanel = new SettingsPanel(
+            _settings, _persistenceService, OnSettingsSaved, OpenWebViewLogin);
+        var settingsWindow = new Window
+        {
+            Title = "MIMO Token Monitor 设置",
+            Width = 440,
+            Height = 650,
+            MinWidth = 400,
+            MinHeight = 520,
+            Owner = this,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = settingsPanel,
+            Background = new SolidColorBrush(Color.FromRgb(0x18, 0x18, 0x25))
+        };
+        settingsWindow.ShowDialog();
+    }
+
+    private async void OpenWebViewLogin()
+    {
+        var environment = _webViewProvider.Environment;
+        if (environment == null)
+        {
+            MessageBox.Show("WebView2 尚未初始化，请稍后重试。", "提示",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var activeWindow = Application.Current.Windows
+            .OfType<Window>()
+            .FirstOrDefault(window => window.IsActive) ?? this;
+        var loginWindow = new WebViewLoginWindow(environment) { Owner = activeWindow };
+        if (loginWindow.ShowDialog() == true)
+        {
+            await _webViewProvider.RefreshAfterLoginAsync();
+            _usageTracker.ClearCookieWarning();
+            await PollUsageAsync();
+        }
     }
 
     private void OnSettingsSaved()
     {
         _scraperProvider.RefreshCookie();
         _usageTracker.UpdateTotalPrice(_settings.General.TotalPrice, _settings.General.CurrencySymbol);
+        _timer.Interval = TimeSpan.FromSeconds(_settings.General.RefreshIntervalSeconds);
         _timer.Start();
+    }
+
+    private void Details_Click(object sender, RoutedEventArgs e)
+    {
+        var isOpening = DetailsPanel.Visibility != Visibility.Visible;
+        DetailsPanel.Visibility = isOpening ? Visibility.Visible : Visibility.Collapsed;
+        DetailsButton.Content = isOpening ? "⌃" : "⌄";
+        DetailsButton.ToolTip = isOpening ? "收起详情" : "展开详情";
     }
 
     private void Minimize_Click(object sender, RoutedEventArgs e)
@@ -166,26 +245,16 @@ public partial class MainWindow : Window
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
     }
 
-    private void Window_Loaded(object sender, RoutedEventArgs e)
+    private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        await PollUsageAsync();
         _timer.Start();
-    }
-
-    private void ContentFrame_Navigated(object sender, System.Windows.Navigation.NavigationEventArgs e)
-    {
-        // Restart timer when navigating back to monitor panel
-        if (e.Content is MonitorPanel)
-        {
-            if (!_timer.IsEnabled)
-            {
-                _timer.Start();
-            }
-        }
     }
 
     private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
     {
         _timer.Stop();
+        _shutdownTokenSource.Cancel();
 
         _settings.General.WindowLeft = Left;
         _settings.General.WindowTop = Top;
@@ -201,6 +270,8 @@ public partial class MainWindow : Window
 
         _persistenceService.Flush();
         _scraperProvider.Dispose();
+        _webViewProvider.Dispose();
+        _shutdownTokenSource.Dispose();
         _loggerFactory.Dispose();
     }
 }

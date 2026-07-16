@@ -53,7 +53,7 @@ public class WebScraperProvider : IUsageProvider, IDisposable
                 request.Headers.Add("Cookie", _settings.Scraper.Cookie);
             }
 
-            var response = await _httpClient.SendAsync(request, cancellationToken);
+            using var response = await _httpClient.SendAsync(request, cancellationToken);
 
             // 检查 Cookie 相关错误 (401/403)
             if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
@@ -103,7 +103,7 @@ public class WebScraperProvider : IUsageProvider, IDisposable
         // no need to recreate HttpClient.
     }
 
-    private static UsageRecord? ParseApiResponse(string json, ILogger logger)
+    internal static UsageRecord? ParseApiResponse(string json, ILogger logger)
     {
         try
         {
@@ -135,7 +135,7 @@ public class WebScraperProvider : IUsageProvider, IDisposable
                     
                     if (limit > 0)
                     {
-                        var remaining = limit - used;
+                        var remaining = Math.Max(0, limit - used);
                         var usagePercent = (double)used / limit * 100;
                         
                         return new UsageRecord
@@ -144,7 +144,7 @@ public class WebScraperProvider : IUsageProvider, IDisposable
                             Used = used,
                             Remaining = remaining,
                             UsagePercent = Math.Round(usagePercent, 2),
-                            Timestamp = DateTime.UtcNow
+                            Timestamp = DateTime.Now
                         };
                     }
                 }
