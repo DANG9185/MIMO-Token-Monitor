@@ -17,7 +17,7 @@ if %ERRORLEVEL% NEQ 0 (
 )
 
 echo [1/3] Building release version...
-dotnet build -c Release
+dotnet build "%~dp0src\TokenMonitor\TokenMonitor.csproj" -c Release
 if %ERRORLEVEL% NEQ 0 (
     echo Build failed!
     pause
@@ -26,7 +26,7 @@ if %ERRORLEVEL% NEQ 0 (
 
 echo.
 echo [2/3] Publishing single-file executable...
-dotnet publish -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true
+dotnet publish "%~dp0src\TokenMonitor\TokenMonitor.csproj" -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true
 if %ERRORLEVEL% NEQ 0 (
     echo Publish failed!
     pause

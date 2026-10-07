@@ -46,3 +46,7 @@ Desktop.ini
 AGENTS.md
 CLAUDE.md
 docs/superpowers/
+
+## Local runtime data and authentication
+mimo_runtime/
+WebView2/
